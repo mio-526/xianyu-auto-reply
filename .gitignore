@@ -81,6 +81,9 @@ dmypy.json
 
 # 缓存
 .cache/
+.altare-node/
+.altare-data/
+deploy/altare/requirements.generated.txt
 .eslintcache
 *.tsbuildinfo
 .vite/

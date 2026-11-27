@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import warnings
 from contextlib import asynccontextmanager, contextmanager
 
@@ -3971,7 +3972,10 @@ class DatabaseInitializer:
                     return
                 
                 # 使用 passlib 创建密码哈希
-                password_hash = get_password_hash("admin123")
+                initial_password = os.environ.get("INITIAL_ADMIN_PASSWORD", "admin123")
+                if os.environ.get("ALTARE") and (len(initial_password) < 16 or initial_password == "admin123"):
+                    raise RuntimeError("Altare deployment requires INITIAL_ADMIN_PASSWORD of at least 16 characters")
+                password_hash = get_password_hash(initial_password)
                 
                 # 插入管理员用户
                 await session.execute(
@@ -3985,7 +3989,7 @@ class DatabaseInitializer:
                 
                 logger.info("✓ 默认管理员用户创建成功")
                 logger.info("  用户名: admin")
-                logger.info("  密码: admin123")
+                logger.info("  密码: 已从初始化配置读取，不在日志中显示")
                 
         except IntegrityError:
             logger.info("✓ 管理员用户已存在，跳过创建")
