@@ -18,4 +18,10 @@ update.sh
 **/.env.local
 **/.env.*.local
 **/.env.remote
+**/node_modules
+**/.venv
+.altare-data
+.altare-node
+**/backups
+**/logs
 docker-compose.yml

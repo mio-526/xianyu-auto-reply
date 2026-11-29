@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT))
 
 
 def configure():
+    data_dir = Path(os.environ.get("APP_DATA_DIR", str(ROOT / ".altare-data"))).resolve()
+    data_dir.mkdir(parents=True, exist_ok=True)
     defaults = {
         "ENVIRONMENT": "production", "HOST": "127.0.0.1",
         "DB_POOL_SIZE": "2", "DB_MAX_OVERFLOW": "0", "REDIS_POOL_SIZE": "12",
@@ -22,8 +24,8 @@ def configure():
         "WEBSOCKET_SERVICE_URL": "http://127.0.0.1:8090",
         "SCHEDULER_SERVICE_URL": "http://127.0.0.1:8091",
         "FRONTEND_SERVICE_URL": f"http://127.0.0.1:{os.environ.get('PORT', '9000')}",
-        "STATIC_DIR": str(ROOT / ".altare-data/static"),
-        "BACKUP_DIR": str(ROOT / ".altare-data/backups"),
+        "STATIC_DIR": str(data_dir / "static"),
+        "BACKUP_DIR": str(data_dir / "backups"),
     }
     for key, value in defaults.items():
         os.environ.setdefault(key, value)
@@ -34,7 +36,7 @@ def configure():
         pem = os.environ.get(f"{service}_CA_PEM")
         path = ROOT / f"deploy/altare/certs/{service.lower()}.crt"
         if pem:
-            path = ROOT / f".altare-data/{service.lower()}-ca.pem"
+            path = data_dir / f"{service.lower()}-ca.pem"
             path.write_text(pem.replace("\\n", "\n"), encoding="utf-8")
         if not path.is_file():
             raise RuntimeError(f"Missing {service} CA certificate")
